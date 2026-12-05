@@ -11,15 +11,21 @@ Garde tes preuves et tes réponses dans tes notes. Ne teste que les services de 
 
 ## Règles d'accès au labo
 
-Les services Redis, SMB, SNMP et MySQL ne sont pas publiés sur Kali. Exécute leurs outils dans le conteneur concerné, depuis Kali, avec `docker compose exec`.
+Les services Redis, SMB, SNMP et MySQL ne sont pas publiés sur Kali. Exécute leurs outils dans le conteneur concerné, depuis Kali, avec `docker exec -ti <nom_exact_du_conteneur>`.
 
-Pour ouvrir un shell interactif :
+Les noms ci-dessous correspondent à ceux affichés dans ton `docker ps`. Si tu lances le projet depuis un dossier avec un autre nom, relève d'abord les noms réels :
 
 ```sh
-docker compose exec -it <service> /bin/bash
+docker ps --format 'table {{.Names}}\t{{.Image}}'
 ```
 
-Certains conteneurs Alpine n'ont pas Bash ; utilise alors `/bin/sh`. Les commandes ci-dessous sont aussi lançables directement depuis Kali en préfixant l'outil par `docker compose exec <service>`.
+Pour ouvrir un shell :
+
+```sh
+docker exec -ti secu-redis-1 /bin/sh
+```
+
+Utilise `/bin/bash` si l'image le fournit ; les conteneurs Alpine n'ont généralement que `/bin/sh`.
 
 ## 0. Démarrer
 
@@ -42,7 +48,7 @@ Si une erreur de chevauchement de réseau apparaît, corrige `.env` en suivant [
 4. Interroge Redis depuis son conteneur :
 
 ```sh
-docker compose exec redis redis-cli INFO server
+docker exec -ti secu-redis-1 redis-cli INFO server
 ```
 
 **Limite de cette architecture :** la découverte d'hôtes avec Nmap depuis Kali, demandée dans l'énoncé original, n'est pas reproduite ici. Aucun conteneur scanner n'est fourni et les réseaux ne sont pas exposés à Kali.
@@ -54,7 +60,7 @@ docker compose exec redis redis-cli INFO server
 Ouvre un shell dans Samba :
 
 ```sh
-docker compose exec -it samba /bin/sh
+docker exec -ti secu-samba-1 /bin/sh
 ```
 
 Dans le conteneur, liste les partages et ouvre le partage public :
@@ -73,7 +79,7 @@ Dans l'invite `smb: \>`, utilise `ls`, récupère le fichier utile, puis `exit`.
 Le compte d'inspection est celui défini pour le labo. Ouvre le client directement dans le conteneur :
 
 ```sh
-docker compose exec mysql mysql -uroot -penumR0ot
+docker exec -ti secu-mysql-1 mysql -uroot -penumR0ot
 ```
 
 Dans le prompt SQL, explore les bases, les tables et les données, puis quitte avec `exit`.
@@ -83,7 +89,7 @@ Dans le prompt SQL, explore les bases, les tables et les données, puis quitte a
 #### SNMP : relever le profil système
 
 ```sh
-docker compose exec snmp snmpwalk -v2c -c public -On localhost 1.3.6.1.2.1.1
+docker exec -ti secu-snmp-1 snmpwalk -v2c -c public -On localhost 1.3.6.1.2.1.1
 ```
 
 Relève les informations système exposées. Explique pourquoi une communauté par défaut ne constitue pas un contrôle d'accès suffisant et quelles limites réseau sont en place dans ce labo.
@@ -99,7 +105,7 @@ Le service de démonstration est disponible sur <http://127.0.0.1:8080>. Observe
 Le segment pédagogique contient `host-a`, `host-b` et `host-m`. Seule la session Telnet est simulée :
 
 ```sh
-docker compose exec -it host-a /bin/sh
+docker exec -ti secu-host-a-1 /bin/sh
 nc host-b 23
 ```
 
