@@ -17,6 +17,7 @@ Utilisez uniquement les données factices et les services de ce labo. Les résea
 ├── docker-compose.yml
 ├── README.md
 ├── KALI-SETUP.md
+├── PARCOURS-EXERCICES.md
 ├── services
 │   ├── apache-demo
 │   │   ├── Dockerfile
@@ -46,6 +47,7 @@ Utilisez uniquement les données factices et les services de ce labo. Les résea
 ## Démarrage
 
 Prérequis : Docker Engine (ou Docker Desktop) avec le plugin Compose v2. Pour Kali Linux, voir [KALI-SETUP.md](./KALI-SETUP.md).
+Pour un parcours guidé sans corrigé, voir [PARCOURS-EXERCICES.md](./PARCOURS-EXERCICES.md).
 
 ```sh
 docker compose config
@@ -73,8 +75,7 @@ docker compose exec samba smbclient //localhost/public -N -c "get policy.txt -"
 docker compose exec samba smbclient //localhost/staff -U "jdoe%Summer2024!" -c "get staff_roster.txt -"
 
 # SNMPv2c : OID système
-if [ -f .env ]; then . ./.env; fi
-docker compose exec snmp snmpwalk -v2c -c public -On "${SNMP_IP:-172.22.0.14}" 1.3.6.1.2.1.1
+docker compose exec snmp snmpwalk -v2c -c public -On localhost 1.3.6.1.2.1.1
 
 # Service Telnet simulé, joignable seulement depuis le segment 10.9.0.0/24
 docker compose exec host-a nc host-b 23
