@@ -14,12 +14,15 @@ Utilisez uniquement les données factices et les services de ce labo. Les résea
 .
 ├── docker-compose.yml
 ├── README.md
+├── KALI-SETUP.md
 ├── services
 │   ├── apache-demo
 │   │   ├── Dockerfile
 │   │   └── index.html
 │   ├── mysql
 │   │   └── init.sql
+│   ├── host-a
+│   │   └── Dockerfile
 │   ├── samba
 │   │   ├── Dockerfile
 │   │   ├── entrypoint.sh
@@ -40,9 +43,9 @@ Utilisez uniquement les données factices et les services de ce labo. Les résea
 
 ## Démarrage
 
-Prérequis : Docker Desktop avec le plugin Compose v2.
+Prérequis : Docker Engine (ou Docker Desktop) avec le plugin Compose v2. Pour Kali Linux, voir [KALI-SETUP.md](./KALI-SETUP.md).
 
-```powershell
+```sh
 docker compose config
 docker compose up -d --build
 docker compose ps
@@ -54,7 +57,7 @@ Juice Shop est disponible sur <http://127.0.0.1:3001>. Le mode CTF est activé (
 
 Les services qui ne sont pas publiés se vérifient depuis leur propre réseau Docker :
 
-```powershell
+```sh
 # Redis : INFO doit retourner les informations du serveur
 docker compose exec redis redis-cli INFO server
 
@@ -78,13 +81,13 @@ Le service Telnet est volontairement simulé : après validation des identifiant
 
 ## Arrêt et remise à zéro
 
-```powershell
+```sh
 docker compose down
 ```
 
-Les données MySQL sont éphémères. Pour recréer ses données d'initialisation :
+Les données MySQL persistent dans le volume `mysql_data`. Pour supprimer ce volume et recréer les données d'initialisation :
 
-```powershell
+```sh
 docker compose down -v
 docker compose up -d --build
 ```
