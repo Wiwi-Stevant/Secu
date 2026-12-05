@@ -1,0 +1,5 @@
+Politique de securite - environnement de formation uniquement
+
+Flag: CTF{public_share_policy_demo}
+
+Ce document et ce flag sont fictifs et ne doivent pas etre reutilises comme secrets.

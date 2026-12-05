@@ -1,0 +1,4 @@
+Roster fictif - environnement de formation uniquement
+
+jdoe  | John Doe  | Operations
+asmith | Alex Smith | Support

@@ -1,0 +1,103 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--protected-mode", "no", "--save", "", "--appendonly", "no"]
+    networks:
+      enum21:
+        ipv4_address: 172.21.0.13
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: "enumR0ot"
+      MYSQL_DATABASE: ctf_lab
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./services/mysql/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    networks:
+      enum22:
+        ipv4_address: 172.22.0.12
+
+  samba:
+    build:
+      context: ./services/samba
+    networks:
+      enum22:
+        ipv4_address: 172.22.0.13
+
+  snmp:
+    build:
+      context: ./services/snmp
+    networks:
+      enum22:
+        ipv4_address: 172.22.0.14
+
+  apache-demo:
+    build:
+      context: ./services/apache-demo
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      enum22:
+        ipv4_address: 172.22.0.15
+      web_edge: {}
+
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    environment:
+      NODE_ENV: ctf
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks:
+      - web_edge
+
+  host-a:
+    build:
+      context: ./services/host-a
+    networks:
+      lan:
+        ipv4_address: 10.9.0.5
+
+  host-b:
+    build:
+      context: ./services/telnet-sim
+    networks:
+      lan:
+        ipv4_address: 10.9.0.6
+
+  host-m:
+    image: alpine:3.20
+    command: ["sh", "-c", "sleep infinity"]
+    volumes:
+      - ./volumes:/volumes
+    networks:
+      lan:
+        ipv4_address: 10.9.0.105
+
+networks:
+  enum21:
+    name: ctf-enum21
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.21.0.0/24
+  enum22:
+    name: ctf-enum22
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.22.0.0/24
+  lan:
+    name: ctf-lan
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.9.0.0/24
+  web_edge:
+    name: ctf-web-edge
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+
+volumes:
+  mysql_data:
