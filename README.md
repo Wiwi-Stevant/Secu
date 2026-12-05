@@ -73,13 +73,12 @@ docker compose exec samba smbclient //localhost/public -N -c "get policy.txt -"
 docker compose exec samba smbclient //localhost/staff -U "jdoe%Summer2024!" -c "get staff_roster.txt -"
 
 # SNMPv2c : OID système
-docker compose exec snmp snmpwalk -v2c -c public -On 172.22.0.14 1.3.6.1.2.1.1
+if [ -f .env ]; then . ./.env; fi
+docker compose exec snmp snmpwalk -v2c -c public -On "${SNMP_IP:-172.22.0.14}" 1.3.6.1.2.1.1
 
 # Service Telnet simulé, joignable seulement depuis le segment 10.9.0.0/24
 docker compose exec host-a nc host-b 23
 ```
-
-Si tu as changé les sous-réseaux dans `.env`, remplace `172.22.0.14` par la valeur de `SNMP_IP`.
 
 Le service Telnet est volontairement simulé : après validation des identifiants `seed` / `dees`, il renvoie un message de succès sans ouvrir de shell.
 

@@ -110,11 +110,10 @@ sudo docker compose exec redis redis-cli INFO server
 sudo docker compose exec mysql mysql -uroot -penumR0ot -e 'SELECT * FROM ctf_lab.credentials;'
 sudo docker compose exec samba smbclient //localhost/public -N -c 'ls'
 sudo docker compose exec samba smbclient //localhost/staff -U 'jdoe%Summer2024!' -c 'ls'
-sudo docker compose exec snmp snmpwalk -v2c -c public -On 172.22.0.14 1.3.6.1.2.1.1
+if [ -f .env ]; then . ./.env; fi
+sudo docker compose exec snmp snmpwalk -v2c -c public -On "${SNMP_IP:-172.22.0.14}" 1.3.6.1.2.1.1
 sudo docker compose exec -T host-a sh -c "printf 'seed\ndees\n' | nc host-b 23"
 ```
-
-Si tu as modifié les sous-réseaux dans `.env`, remplace `172.22.0.14` par la valeur définie pour `SNMP_IP`.
 
 Le service Telnet est simulé : les identifiants `seed` / `dees` valident la connexion, sans ouvrir de shell.
 
