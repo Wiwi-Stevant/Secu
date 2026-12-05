@@ -12,6 +12,8 @@ Utilisez uniquement les données factices et les services de ce labo. Les résea
 
 ```text
 .
+├── .env.example
+├── .gitignore
 ├── docker-compose.yml
 ├── README.md
 ├── KALI-SETUP.md

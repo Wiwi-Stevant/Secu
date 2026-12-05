@@ -45,10 +45,34 @@ test -f docker-compose.yml && echo "Racine du projet OK"
 
 ## 3. Vérifier les réseaux et les ports
 
-Le labo réserve les sous-réseaux `172.21.0.0/24`, `172.22.0.0/24` et `10.9.0.0/24`. Vérifie qu'ils ne chevauchent pas un réseau VPN ou une route déjà utilisée :
+Le labo réserve les sous-réseaux `172.21.0.0/24`, `172.22.0.0/24` et `10.9.0.0/24`. Vérifie les routes de la VM :
 
 ```sh
 ip route
+```
+
+Docker vérifie aussi le chevauchement avec ses réseaux existants. Pour afficher leurs sous-réseaux :
+
+```sh
+sudo docker network inspect $(sudo docker network ls -q) --format '{{.Name}}: {{range .IPAM.Config}}{{.Subnet}} {{end}}'
+```
+
+Si `docker compose up` renvoie `Pool overlaps with other one on this address space`, le build des images a réussi, mais un sous-réseau Docker est déjà utilisé. Choisis un sous-réseau libre pour le segment `lan`, puis crée un fichier `.env` à la racine du dépôt avec les trois adresses correspondantes. Par exemple, si `10.99.0.0/24` est libre :
+
+```sh
+cat > .env <<'EOF'
+LAN_SUBNET=10.99.0.0/24
+LAN_HOST_A_IP=10.99.0.5
+LAN_HOST_B_IP=10.99.0.6
+LAN_HOST_M_IP=10.99.0.105
+EOF
+```
+
+Utilise un autre sous-réseau si `10.99.0.0/24` est également occupé. Les autres réseaux du Compose restent inchangés. Le fichier `.env` local est ignoré par Git. Après avoir corrigé le sous-réseau, nettoie les ressources partielles du premier essai puis relance :
+
+```sh
+sudo docker compose down
+sudo docker compose up -d --build
 ```
 
 Les ports web `8080` et `3001` doivent être libres sur Kali. Ils sont publiés uniquement sur `127.0.0.1` et ne sont donc pas accessibles directement depuis l'hôte physique ou un autre ordinateur.

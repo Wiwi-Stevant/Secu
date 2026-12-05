@@ -56,14 +56,14 @@ services:
       context: ./services/host-a
     networks:
       lan:
-        ipv4_address: 10.9.0.5
+        ipv4_address: ${LAN_HOST_A_IP:-10.9.0.5}
 
   host-b:
     build:
       context: ./services/telnet-sim
     networks:
       lan:
-        ipv4_address: 10.9.0.6
+        ipv4_address: ${LAN_HOST_B_IP:-10.9.0.6}
 
   host-m:
     image: alpine:3.20
@@ -72,7 +72,7 @@ services:
       - ./volumes:/volumes
     networks:
       lan:
-        ipv4_address: 10.9.0.105
+        ipv4_address: ${LAN_HOST_M_IP:-10.9.0.105}
 
 networks:
   enum21:
@@ -92,7 +92,7 @@ networks:
     internal: true
     ipam:
       config:
-        - subnet: 10.9.0.0/24
+        - subnet: ${LAN_SUBNET:-10.9.0.0/24}
   web_edge:
     name: ctf-web-edge
     driver: bridge
