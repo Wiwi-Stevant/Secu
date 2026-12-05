@@ -79,6 +79,8 @@ docker compose exec snmp snmpwalk -v2c -c public -On 172.22.0.14 1.3.6.1.2.1.1
 docker compose exec host-a nc host-b 23
 ```
 
+Si tu as changé les sous-réseaux dans `.env`, remplace `172.22.0.14` par la valeur de `SNMP_IP`.
+
 Le service Telnet est volontairement simulé : après validation des identifiants `seed` / `dees`, il renvoie un message de succès sans ouvrir de shell.
 
 ## Arrêt et remise à zéro

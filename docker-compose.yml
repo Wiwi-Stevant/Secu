@@ -4,7 +4,7 @@ services:
     command: ["redis-server", "--protected-mode", "no", "--save", "", "--appendonly", "no"]
     networks:
       enum21:
-        ipv4_address: 172.21.0.13
+        ipv4_address: ${REDIS_IP:-172.21.0.13}
 
   mysql:
     image: mysql:8.0
@@ -16,21 +16,21 @@ services:
       - ./services/mysql/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
     networks:
       enum22:
-        ipv4_address: 172.22.0.12
+        ipv4_address: ${MYSQL_IP:-172.22.0.12}
 
   samba:
     build:
       context: ./services/samba
     networks:
       enum22:
-        ipv4_address: 172.22.0.13
+        ipv4_address: ${SAMBA_IP:-172.22.0.13}
 
   snmp:
     build:
       context: ./services/snmp
     networks:
       enum22:
-        ipv4_address: 172.22.0.14
+        ipv4_address: ${SNMP_IP:-172.22.0.14}
 
   apache-demo:
     build:
@@ -39,7 +39,7 @@ services:
       - "127.0.0.1:8080:80"
     networks:
       enum22:
-        ipv4_address: 172.22.0.15
+        ipv4_address: ${APACHE_IP:-172.22.0.15}
       web_edge: {}
 
   juice-shop:
@@ -80,13 +80,13 @@ networks:
     internal: true
     ipam:
       config:
-        - subnet: 172.21.0.0/24
+        - subnet: ${ENUM21_SUBNET:-172.21.0.0/24}
   enum22:
     name: ctf-enum22
     internal: true
     ipam:
       config:
-        - subnet: 172.22.0.0/24
+        - subnet: ${ENUM22_SUBNET:-172.22.0.0/24}
   lan:
     name: ctf-lan
     internal: true

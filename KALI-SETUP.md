@@ -45,7 +45,7 @@ test -f docker-compose.yml && echo "Racine du projet OK"
 
 ## 3. Vérifier les réseaux et les ports
 
-Le labo réserve les sous-réseaux `172.21.0.0/24`, `172.22.0.0/24` et `10.9.0.0/24`. Vérifie les routes de la VM :
+Les sous-réseaux par défaut du labo sont `172.21.0.0/24`, `172.22.0.0/24` et `10.9.0.0/24`. Vérifie les routes de la VM :
 
 ```sh
 ip route
@@ -57,10 +57,19 @@ Docker vérifie aussi le chevauchement avec ses réseaux existants. Pour affiche
 sudo docker network inspect $(sudo docker network ls -q) --format '{{.Name}}: {{range .IPAM.Config}}{{.Subnet}} {{end}}'
 ```
 
-Si `docker compose up` renvoie `Pool overlaps with other one on this address space`, le build des images a réussi, mais un sous-réseau Docker est déjà utilisé. Choisis un sous-réseau libre pour le segment `lan`, puis crée un fichier `.env` à la racine du dépôt avec les trois adresses correspondantes. Par exemple, si `10.99.0.0/24` est libre :
+Si `docker compose up` renvoie `Pool overlaps with other one on this address space`, le build des images a réussi, mais un sous-réseau Docker est déjà utilisé. Choisis un sous-réseau libre et modifie dans `.env` le sous-réseau **et toutes les IP fixes du segment concerné**. Le fichier `.env.example` liste les valeurs par défaut.
+
+Dans cette VM, les réseaux existants occupent déjà `172.21.0.0/24`, `172.22.0.0/24` et `10.9.0.0/24`. Si `172.23.0.0/24`, `172.24.0.0/24` et `10.99.0.0/24` sont libres, configure `.env` ainsi :
 
 ```sh
 cat > .env <<'EOF'
+ENUM21_SUBNET=172.23.0.0/24
+REDIS_IP=172.23.0.13
+ENUM22_SUBNET=172.24.0.0/24
+MYSQL_IP=172.24.0.12
+SAMBA_IP=172.24.0.13
+SNMP_IP=172.24.0.14
+APACHE_IP=172.24.0.15
 LAN_SUBNET=10.99.0.0/24
 LAN_HOST_A_IP=10.99.0.5
 LAN_HOST_B_IP=10.99.0.6
@@ -68,7 +77,7 @@ LAN_HOST_M_IP=10.99.0.105
 EOF
 ```
 
-Utilise un autre sous-réseau si `10.99.0.0/24` est également occupé. Les autres réseaux du Compose restent inchangés. Le fichier `.env` local est ignoré par Git. Après avoir corrigé le sous-réseau, nettoie les ressources partielles du premier essai puis relance :
+Si l'un de ces sous-réseaux est également occupé, remplace-le par un autre bloc libre et adapte ses adresses IP en conservant les derniers octets (`.12`, `.13`, `.14`, `.15` ou `.5`, `.6`, `.105`). Le fichier `.env` local est ignoré par Git. Après avoir corrigé les sous-réseaux, nettoie les ressources partielles du premier essai puis relance :
 
 ```sh
 sudo docker compose down
@@ -104,6 +113,8 @@ sudo docker compose exec samba smbclient //localhost/staff -U 'jdoe%Summer2024!'
 sudo docker compose exec snmp snmpwalk -v2c -c public -On 172.22.0.14 1.3.6.1.2.1.1
 sudo docker compose exec -T host-a sh -c "printf 'seed\ndees\n' | nc host-b 23"
 ```
+
+Si tu as modifié les sous-réseaux dans `.env`, remplace `172.22.0.14` par la valeur définie pour `SNMP_IP`.
 
 Le service Telnet est simulé : les identifiants `seed` / `dees` valident la connexion, sans ouvrir de shell.
 
