@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrigé CTF — Labo de sécurité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --text:#37352f;--muted:#787774;--faint:#9b9a97;
+    --line:#e9e9e7;--line-strong:#d9d9d6;--bg:#ffffff;
+    --code-bg:#f5f4f1;--code-text:#37352f;--panel:#f7f7f5;--accent:#4a4a4a;
+    --ok:#2f8f5b;--ok-bg:#f0f8f3;
+    --warn:#c9881f;--warn-bg:#fbf6ea;
+    --q:#5b4b8a;--q-bg:#f6f4fb;
+    --maxw:760px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased;}
+  .page{max-width:var(--maxw);margin:0 auto;padding:64px 28px 120px}
+  .tag{display:inline-block;font-size:13px;font-weight:500;color:#2f8f5b;background:#e9f6ee;
+    padding:2px 10px;border-radius:5px;margin-bottom:22px;}
+  h1{font-size:34px;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0 0 10px;}
+  .lede{color:var(--muted);font-size:17px;margin:0 0 6px}
+  h2{font-size:24px;font-weight:700;letter-spacing:-.01em;margin:52px 0 4px;padding-top:20px;border-top:1px solid var(--line);}
+  h2.no-rule{border-top:none;padding-top:0;margin-top:44px}
+  h3{font-size:19px;font-weight:600;margin:30px 0 6px}
+  h4{font-size:16px;font-weight:600;margin:22px 0 4px}
+  p{margin:10px 0}
+  em{font-style:italic}strong{font-weight:600}
+  a{color:#3b6db5;text-decoration:none}a:hover{text-decoration:underline}
+  ul,ol{margin:10px 0;padding-left:26px}li{margin:5px 0}
+  ul{list-style:none;padding-left:22px}ul>li{position:relative}
+  ul>li::before{content:"";position:absolute;left:-16px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--faint);}
+  ol{counter-reset:step;list-style:none;padding-left:4px}
+  ol>li{position:relative;padding-left:30px;margin:7px 0}
+  ol>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:.05em;
+    width:21px;height:21px;border-radius:50%;background:var(--panel);border:1px solid var(--line-strong);
+    color:var(--muted);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;
+    background:var(--code-bg);color:var(--code-text);padding:1.5px 6px;border-radius:4px;border:1px solid var(--line);white-space:nowrap;}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0;overflow-x:auto;}
+  pre code{background:none;border:none;padding:0;white-space:pre;font-size:13.5px;line-height:1.6;color:#413c33;display:block;}
+  .cmt{color:#9b9a97}
+  .note{border-left:3px solid var(--line-strong);padding:2px 0 2px 18px;margin:16px 0;color:var(--muted);}
+  .callout{border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:15px;}
+  .callout .lbl{display:block;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+  .callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+  .callout.warn .lbl{color:var(--warn)}
+  .callout.info{border-color:#3f6ea5;background:#eef4fb}
+  .callout.info .lbl{color:#3f6ea5}
+  .callout code{white-space:normal}
+  /* correctif */
+  .corr{border-left:4px solid var(--ok);background:var(--ok-bg);border-radius:0 8px 8px 0;padding:13px 17px;margin:14px 0 26px;}
+  .corr>.lbl{display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ok);margin-bottom:6px;}
+  .corr ol{counter-reset:a;padding-left:0;margin:0}
+  .corr ol>li{padding-left:38px;margin:8px 0;position:relative;line-height:1.55;font-size:15px}
+  .corr ol>li::before{counter-increment:a;content:"A" counter(a);width:28px;height:21px;border-radius:5px;
+    background:#fff;border:1px solid #bfe0cc;color:var(--ok);font-size:11px;font-weight:700;font-family:'Inter',sans-serif;top:.04em;}
+  .corr .key{font-weight:600}
+  .questions{background:var(--q-bg);border:1px solid #e7e2f2;border-radius:10px;padding:16px 18px 14px;margin:18px 0 0;}
+  .questions>.lbl{display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--q);margin-bottom:8px;}
+  .questions ol{counter-reset:q;padding-left:0;margin:0}
+  .questions ol>li{padding-left:40px;margin:9px 0;position:relative;line-height:1.55;}
+  .questions ol>li::before{counter-increment:q;content:"Q" counter(q);width:30px;height:22px;border-radius:5px;
+    background:#fff;border:1px solid #d8d0ec;color:var(--q);font-size:11.5px;font-weight:700;font-family:'Inter',sans-serif;top:.04em;}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 2px;}
+  .pill{font-size:12px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:2px 9px;border-radius:20px;}
+  .pill.obj{color:#3f6ea5;background:#eef4fb;border-color:#dce8f6}
+  .obj-line{margin:8px 0 2px}.obj-line b{font-weight:600}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  thead th{background:var(--panel);font-weight:600;color:var(--text)}
+  tbody tr:nth-child(even){background:#fcfcfb}
+  .toc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:26px 0 8px;}
+  .toc .lbl{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px}
+  .toc ol{padding-left:0}.toc ol>li{padding-left:0;margin:4px 0}.toc ol>li::before{display:none}
+  .toc a{color:var(--text);font-weight:500}.toc .sub{color:var(--muted);font-size:14px;margin-left:14px}
+  .footer-note{color:var(--faint);font-size:13.5px;margin-top:56px;padding-top:18px;border-top:1px solid var(--line)}
+  @media print{body{font-size:12pt}.page{max-width:none;padding:0 6mm}
+    h2{break-after:avoid;border-top:none;padding-top:0}h3,h4{break-after:avoid}
+    .questions,.corr,.callout,.note,pre,table{break-inside:avoid}a{color:var(--text)}.toc{break-inside:avoid}}
+  @media (max-width:560px){.page{padding:40px 18px 80px}h1{font-size:28px}h2{font-size:21px}}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <span class="tag">#secu · #corrigé</span>
+  <h1>Corrigé CTF — Labo de sécurité</h1>
+  <p class="lede">Même parcours que l'examen, avec un <strong>correctif rapide</strong> sous chaque série de questions.</p>
+
+  <div class="callout warn" style="margin-top:22px">
+    <span class="lbl">Usage</span>
+    Réponses synthétiques, pour auto-correction. Un bon rendu doit séparer les <strong>faits prouvés</strong> des hypothèses et proposer une protection qui conserve les usages légitimes.
+  </div>
+
+  <div class="callout info">
+    <span class="lbl">Rappel de méthode</span>
+    <strong>Fait</strong> = ce que tu as vu à l'écran · <strong>hypothèse</strong> = ce que tu en déduis sans l'avoir testé · <strong>« limite »</strong> = ce que l'observation ne prouve pas encore.
+    <em>Ex. :</em> voir <code>redis_version:7.4.12</code> est un fait ; « cette version est attaquable » est une hypothèse tant qu'aucun exploit n'a réussi.
+  </div>
+
+  <div class="toc">
+    <div class="lbl">Sommaire</div>
+    <ol>
+      <li><a href="#phase1">Phase 1 — Reconnaissance des services (TP2)</a></li>
+      <li><a href="#phase2">Phase 2 — Réseau local &amp; protocole en clair (TP3)</a></li>
+      <li><a href="#phase3">Phase 3 — Injections web (TP4)</a></li>
+      <li><a href="#phase4">Phase 4 — Contrôle d'accès &amp; logique métier (TP5)</a></li>
+    </ol>
+  </div>
+
+  <!-- ================= PHASE 1 ================= -->
+  <h2 id="phase1">Phase 1 — Reconnaissance des services <span style="font-weight:400;color:var(--faint);font-size:18px">· TP2</span></h2>
+
+  <h3>Mission 1 — Cartographier ce que le labo expose</h3>
+  <div class="meta"><span class="pill obj">≈ 20 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Tableau des services : nom, protocole/port, info obtenue, + « ce que je ne peux pas encore affirmer ».</li>
+      <li>Que t'affiche <code>INFO server</code> sur Redis, et as-tu eu besoin d'un mot de passe ?</li>
+      <li>Connaître la version prouve-t-il qu'on peut attaquer Redis ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>9 conteneurs. Interrogeables par leurs outils internes : <span class="key">Redis</span> (6379/TCP), <span class="key">MySQL</span> (3306/TCP), <span class="key">Samba</span> (445/TCP), <span class="key">SNMP</span> (161/UDP), <span class="key">Telnet</span> host-b (23/TCP) ; publiés sur l'hôte : <span class="key">Apache</span> (8080), <span class="key">Juice Shop</span> (3001). Colonne « limite », exemple pour Redis : <em>« je vois la version, mais je n'ai pas prouvé qu'elle est exploitable »</em>.</li>
+      <li>Version <code>7.4.12</code>, mode <code>standalone</code>, OS, port 6379, uptime. <span class="key">Non, aucun mot de passe demandé</span> → c'est le vrai constat : Redis répond en anonyme (<code>protected-mode no</code>).</li>
+      <li><span class="key">Non.</span> Le numéro de version permet seulement de <em>chercher</em> des failles connues (hypothèse). Le seul <span class="key">fait prouvé</span> ici, c'est l'accès sans authentification.</li>
+    </ol>
+  </div>
+
+  <h3>Mission 2 — Faire parler SMB, MySQL et SNMP</h3>
+  <div class="meta"><span class="pill obj">≈ 35 min</span></div>
+
+  <h4>2a — SMB</h4>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Quels partages existent, lesquels sont lisibles en invité ?</li>
+      <li>Différence entre partage public et protégé ?</li>
+      <li>Quelle info est sensible, quelle protection préserve l'accès légitime ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>Deux partages : <code>public</code> (lisible <span class="key">sans compte</span>, option <code>-N</code> → contient <code>policy.txt</code>) et <code>staff</code> (refusé à l'invité).</li>
+      <li><code>public</code> = accès anonyme ; <code>staff</code> exige le compte <code>jdoe%Summer2024!</code>. La différence est l'<span class="key">authentification requise</span>.</li>
+      <li>Sensible : le <code>staff_roster.txt</code> (annuaire du personnel). Protection : authentification + droits par partage (déjà le cas pour <code>staff</code>), <span class="key">ne rien publier de sensible</span> sur le partage anonyme ; moindre privilège.</li>
+    </ol>
+  </div>
+
+  <h4>2b — MySQL</h4>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Quels secrets sont stockés dans la table <code>credentials</code> ?</li>
+      <li>Lire en tant que root prouve-t-il qu'un visiteur sans mot de passe le pourrait ? Que tester ?</li>
+      <li>Reconnais-tu un identifiant ailleurs (SMB <code>jdoe</code>) ? Comment le confirmer ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>La table <code>ctf_lab.credentials</code> contient des identifiants factices : <code>svc_catalog</code> avec la clé <code>CTF{fake_catalog_key_7f2a}</code>, et un compte <code>analyst</code> (<code>training-only-2026</code>).</li>
+      <li><span class="key">Non.</span> Ça prouve seulement que <em>root</em> lit. Fait = root lit ; hypothèse = un visiteur le pourrait. Pour l'affirmer, il faudrait <span class="key">tenter une connexion avec un compte non privilégié (ou sans mot de passe)</span> et voir si ça passe.</li>
+      <li>On <span class="key">reconnaît</span> éventuellement un compte du type <code>jdoe</code> (vu en SMB). Pour dire qu'il « ouvre » un autre service, il faut <span class="key">réellement s'y connecter avec</span> — tant que ce n'est pas testé, ça reste une hypothèse.</li>
+    </ol>
+  </div>
+
+  <h4>2c — SNMP</h4>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Quelles infos système sont exposées ?</li>
+      <li>Pourquoi la community <code>public</code> n'est pas un contrôle d'accès ?</li>
+      <li>Quelle limite réseau empêche l'accès externe ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>Description <code>Synthetic SNMPv2c training service</code>, nom <code>ctf-snmp-demo</code>, contact <code>lab-operator@example.invalid</code>, emplacement <code>Local Docker CTF</code> (+ uptime).</li>
+      <li>La community <code>public</code> est un <span class="key">secret partagé trivial, par défaut, en clair</span> (SNMPv2c) et identique pour tous → ce n'est pas une authentification. SNMPv3 ajouterait auth + chiffrement.</li>
+      <li>Le réseau <code>enum22</code> est <code>internal: true</code> (non routable) et le port 161 n'est <span class="key">pas publié</span> sur l'hôte.</li>
+    </ol>
+  </div>
+
+  <h3>Mission 3 — Apache</h3>
+  <div class="meta"><span class="pill obj">≈ 15 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Quel produit/version annonce la bannière ?</li>
+      <li>Tant que le test <code>/etc/passwd</code> échoue, peux-tu dire « vulnérable » ? Soupçonné vs prouvé.</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>Bannière <code>Server: Apache/2.4.71 (Unix)</code> — version <span class="key">récente et corrigée</span>.</li>
+      <li><span class="key">Non.</span> <span class="key">Soupçonné</span> = déduit d'un numéro (qui peut être faux, patché, ou dépendre de la config). <span class="key">Prouvé</span> = un test réussi renvoie réellement le fichier. Ici le path traversal <span class="key">échoue</span> → vulnérabilité non prouvée.</li>
+    </ol>
+  </div>
+
+  <!-- ================= PHASE 2 ================= -->
+  <h2 id="phase2">Phase 2 — Réseau local &amp; protocole en clair <span style="font-weight:400;color:var(--faint);font-size:18px">· TP3</span></h2>
+  <h3>Mission unique — Session Telnet en clair</h3>
+  <div class="meta"><span class="pill obj">≈ 20 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Quelles informations sont échangées ?</li>
+      <li>Pourquoi un protocole en clair est-il risqué ? Quel pilier menacé ?</li>
+      <li>Quelle protection corrige à la racine ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>La bannière, le <span class="key">login</span> (<code>seed</code>), le <span class="key">mot de passe</span> (<code>dees</code>) et le message d'acceptation — tout circule <span class="key">en clair</span>.</li>
+      <li>Tout observateur sur le segment lit les identifiants ; menace surtout la <span class="key">confidentialité</span> (et l'intégrité si quelqu'un se met au milieu).</li>
+      <li>Remplacer Telnet par un protocole <span class="key">chiffré (SSH)</span> : chiffrer le transport supprime la fuite à la source.</li>
+    </ol>
+  </div>
+
+  <!-- ================= PHASE 3 ================= -->
+  <h2 id="phase3">Phase 3 — Injections web <span style="font-weight:400;color:var(--faint);font-size:18px">· TP4 · Juice Shop</span></h2>
+
+  <h3>Mission 1 — Se connecter sans mot de passe valide</h3>
+  <div class="meta"><span class="pill obj">≈ 20 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Que vérifie réellement le serveur ?</li>
+      <li>Pourquoi valide-t-il sans mot de passe valide ?</li>
+      <li>Quelle défense côté dev ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>Le serveur <span class="key">colle ta saisie dans la requête SQL</span> et connecte la première ligne renvoyée ; il ne vérifie pas vraiment le couple e-mail/mot de passe.</li>
+      <li>Une saisie type <code>' OR 1=1--</code> rend la condition <code>WHERE</code> toujours vraie → la requête renvoie le compte admin → connecté. <span class="key">La donnée est devenue instruction.</span></li>
+      <li><span class="key">Requêtes paramétrées</span> (préparées) : la saisie n'est jamais collée au code SQL. En appui : compte BDD à droits minimaux.</li>
+    </ol>
+  </div>
+
+  <h3>Mission 2 — Lire plus que ce que la boutique affiche</h3>
+  <div class="meta"><span class="pill obj">≈ 25 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Quelles données deviennent visibles ?</li>
+      <li>Pourquoi les erreurs détaillées aident l'attaquant ?</li>
+      <li>Deux défenses (corriger / limiter) ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>Via un <code>UNION</code>, des données d'autres tables — typiquement des <span class="key">comptes utilisateurs, e-mails et hachages de mots de passe</span>.</li>
+      <li>Les messages d'erreur SQL révèlent la structure (nombre de colonnes, types, noms) → ils <span class="key">donnent les hypothèses</span> nécessaires à l'injection.</li>
+      <li><span class="key">Corriger :</span> requêtes paramétrées. <span class="key">Limiter :</span> erreurs génériques côté client + compte BDD à moindre privilège.</li>
+    </ol>
+  </div>
+
+  <h3>Mission 3 — Faire exécuter ton code chez un autre (XSS)</h3>
+  <div class="meta"><span class="pill obj">≈ 25 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Qui fournit, où est-ce conservé, qui l'exécute ?</li>
+      <li>Pourquoi le stockage change l'ampleur ?</li>
+      <li>Quelle correction côté application ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li><span class="key">Fourni</span> par l'attaquant ; <span class="key">conservé</span> côté serveur (champ de profil / avis) ; <span class="key">exécuté</span> par le navigateur d'un autre utilisateur (ex. l'admin qui ouvre l'administration).</li>
+      <li>Réfléchie = seule la victime qui clique ton URL est touchée ; <span class="key">stockée = tous ceux qui consultent la donnée</span> → portée bien plus large, sans action de leur part.</li>
+      <li><span class="key">Encodage de sortie selon le contexte</span> (HTML / attribut / JS). En profondeur : cookies <code>HttpOnly</code> + une <code>CSP</code>.</li>
+    </ol>
+  </div>
+
+  <!-- ================= PHASE 4 ================= -->
+  <h2 id="phase4">Phase 4 — Contrôle d'accès &amp; logique métier <span style="font-weight:400;color:var(--faint);font-size:18px">· TP5 · Juice Shop</span></h2>
+
+  <h3>Mission 1 — Panier d'un autre client (IDOR)</h3>
+  <div class="meta"><span class="pill obj">≈ 15 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Que se passe-t-il avec un panier qui n'est pas le tien ?</li>
+      <li>Quelle vérification d'appartenance manque ?</li>
+      <li>Pourquoi un identifiant client ne prouve rien ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>En modifiant <code>bid</code> (Session Storage), tu ouvres le <span class="key">panier d'un autre</span> → le flag s'affiche.</li>
+      <li>Le serveur doit vérifier, <span class="key">à chaque requête</span>, que le panier demandé appartient à l'utilisateur authentifié (autorisation côté serveur).</li>
+      <li>Un identifiant venu du client est <span class="key">falsifiable</span> : il n'établit ni l'identité ni la propriété. C'est une <span class="key">IDOR</span> (A01).</li>
+    </ol>
+  </div>
+
+  <h3>Mission 2 — Se connecter en administrateur</h3>
+  <div class="meta"><span class="pill obj">≈ 20 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>L'application limite-t-elle les tentatives ?</li>
+      <li>Quelles faiblesses de politique de mot de passe ?</li>
+      <li>Trois mesures de protection ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li><span class="key">Non</span> : aucune limitation (pas de <em>rate limiting</em>), on peut enchaîner les tentatives.</li>
+      <li>Mot de passe <span class="key">faible et devinable</span>, pas de politique de complexité, et c'est un <span class="key">compte par défaut</span> connu.</li>
+      <li><span class="key">Rate limiting</span> + verrouillage, <span class="key">MFA</span>, politique de mot de passe forte, et suppression des comptes par défaut.</li>
+    </ol>
+  </div>
+
+  <h3>Mission 2b — Se fabriquer un compte à droits élevés</h3>
+  <div class="meta"><span class="pill obj">≈ 20 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Quelles propriétés doivent être fixées côté serveur ?</li>
+      <li>Quel contrôle manque ?</li>
+      <li>Pourquoi est-ce une faille de conception ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>Le <code>role</code> (et tout attribut de privilège) doit être <span class="key">fixé exclusivement côté serveur</span>, jamais accepté depuis la requête d'inscription.</li>
+      <li>Une <span class="key">liste blanche</span> des champs acceptés : le serveur doit ignorer un <code>role</code> envoyé par le client.</li>
+      <li>Le serveur recopie en bloc les champs du client (<span class="key">mass assignment</span>) : c'est un défaut de <span class="key">conception</span> (confiance au client), pas un oubli d'échappement.</li>
+    </ol>
+  </div>
+
+  <h3>Mission 3 — Commande qui t'enrichit (logique métier)</h3>
+  <div class="meta"><span class="pill obj">≈ 15 min</span></div>
+  <div class="questions">
+    <div class="lbl">Questions</div>
+    <ol>
+      <li>Quelles quantités l'API accepte-t-elle que l'UI refuse ?</li>
+      <li>Quelle règle métier manque côté serveur ?</li>
+      <li>Pourquoi un validateur de type ne suffit pas ?</li>
+    </ol>
+  </div>
+  <div class="corr">
+    <div class="lbl">Correctif</div>
+    <ol>
+      <li>L'API accepte une <span class="key">quantité négative</span> (ex. <code>-100</code>) que l'interface bloque → le total devient négatif.</li>
+      <li>Valider côté serveur la <span class="key">règle métier</span> : quantité &gt; 0 et total ≥ 0 ; ne jamais faire confiance à un montant venu du client.</li>
+      <li>Un type valide (un nombre reste un nombre) ne garantit pas une <span class="key">valeur sensée</span> : il faut une règle métier, pas seulement une validation de type (A06, défaut de conception).</li>
+    </ol>
+  </div>
+
+  <p class="footer-note">Corrigé synthétique — labo CTF local. Réponses à adapter selon les observations réelles de chaque passage.</p>
+
+</main>
+</body>
+</html>
