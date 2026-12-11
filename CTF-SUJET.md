@@ -26,25 +26,44 @@ Cette surcharge :
 Depuis la racine du dépôt :
 
 ```sh
+# 1) Vérifie la configuration fusionnée (optionnel mais recommandé)
 docker compose \
   -f docker-compose.yml \
   -f docker-compose.ctf.yml \
   config
 
+# 2) Construit et démarre le labo
 docker compose \
   -f docker-compose.yml \
   -f docker-compose.ctf.yml \
   up -d --build
 
+# 3) Affiche l'état des conteneurs (optionnel)
 docker compose \
   -f docker-compose.yml \
   -f docker-compose.ctf.yml \
   ps
 ```
 
+Ce ne sont pas trois lancements du labo :
+
+- `config` valide uniquement la configuration ;
+- `up` construit et démarre les conteneurs ;
+- `ps` affiche leur état.
+
+Pour démarrer rapidement, seule la commande `up` est nécessaire. `config` est utile pour détecter une erreur avant le démarrage, et `ps` sert à vérifier après.
+
 Si Docker exige `sudo`, ajoute `sudo` devant les commandes `docker compose`.
 
-Le réseau doit rester sur les adresses par défaut du fichier `.env.example`. Si un sous-réseau est déjà utilisé, adapte les trois réseaux et toutes les adresses fixes dans `.env`.
+Le réseau doit rester sur les adresses par défaut du fichier `.env.example`. Si un sous-réseau est déjà utilisé, adapte les trois réseaux et toutes les adresses fixes dans `.env`. Pour la DMZ personnalisée, les trois hôtes factices doivent aussi être adaptés :
+
+```sh
+ENUM21_SUBNET=172.23.0.0/24
+DMZ_HOST_10_IP=172.23.0.10
+DMZ_HOST_11_IP=172.23.0.11
+REDIS_IP=172.23.0.13
+DMZ_HOST_14_IP=172.23.0.14
+```
 
 ---
 
