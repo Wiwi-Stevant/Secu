@@ -1,0 +1,37 @@
+services:
+  dmz-10:
+    image: alpine:3.20
+    command: ["sleep", "infinity"]
+    networks:
+      enum21:
+        ipv4_address: ${DMZ_HOST_10_IP:-172.21.0.10}
+
+  dmz-11:
+    image: alpine:3.20
+    command: ["sleep", "infinity"]
+    networks:
+      enum21:
+        ipv4_address: ${DMZ_HOST_11_IP:-172.21.0.11}
+
+  dmz-14:
+    image: alpine:3.20
+    command: ["sleep", "infinity"]
+    networks:
+      enum21:
+        ipv4_address: ${DMZ_HOST_14_IP:-172.21.0.14}
+
+  host-m:
+    build:
+      context: ./services/host-m
+    image: ctf-host-m:latest
+    command: ["sleep", "infinity"]
+    cap_add:
+      - NET_RAW
+
+networks:
+  enum21:
+    internal: false
+  enum22:
+    internal: false
+  lan:
+    internal: false
